@@ -676,7 +676,13 @@
                         this.addToHistory(command);
                         term.write(command + '\r\n');   // local echo
                     }
-                    this.sendCommand(command);
+                    const m = command.trim().match(/^#(\d+)\s+(.+)$/);
+                    if (m && this.commandInput.type !== 'password') {
+                        const n = Math.min(parseInt(m[1], 10), 100);
+                        for (let i = 0; i < n; i++) this.sendCommand(m[2]);
+                    } else {
+                        this.sendCommand(command);
+                    }
                 } else {
                     this.sendCommand('\n');
                 }
