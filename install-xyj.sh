@@ -7,24 +7,17 @@
 #   - Debian 12 / 13 (trixie 已实测: 1核 / 966MB内存 / 25G磁盘 VPS)
 #   - root 权限, systemd, apt 包管理
 #   - 能出网访问 GitHub、Debian apt 源; Debian 13 还需访问
-#     ftp.exim.org 或 SourceForge 下载约 2MB 的 PCRE 源码
-#   - 端口 5555 / 6666 / 8888 未被占用 (5555/6666 telnet, 8888 网页客户端)
+#     #   - 端口 5555 / 6666 / 8888 未被占用 (5555/6666 telnet, 8888 网页客户端)
 #   - 内存不足 1G 且无 swap 时脚本临时加 2G swap 编译, 完后自动删除
 #   - 不适用于: 无 systemd 的容器、非 apt 系发行版、国内出网受限机器
 #
-# libpcre3-dev 问题 (2026-12-26 实机踩坑, 已修复):
-#   FluffOS v2019 需要 PCRE1 (libpcre3-dev), Debian 13 已移除该包。
-#   旧脚本用 apt-cache show 判断包是否存在, 但 trixie 上 show 仍有记录
-#   (被其他包引用) 而 Candidate 为 (none), 误判后 apt install 报错。
-#   现改查 apt-cache policy 的 Candidate 字段: 无候选版本时自动下载
-#   PCRE 8.45 源码、校验 sha256、静态编译链接进驱动, 运行时不依赖
-#   系统 libpcre.so.3。同时补齐 zlib1g-dev 依赖 (干净系统 cmake 必需)。
+# 驱动为 FluffOS v2026.1202.0, 用 PCRE2 (libpcre2-dev), Debian 12/13 都有。
 #
 # 用法: 在 VPS 上以 root 执行  bash install-xyj.sh
 # 做什么:
 #   1. 建专用运行账号 xyj (无登录权限), 游戏文件限于 /opt/xyj
 #   2. 拉取 swyswy1980/xyj450 (master 修改版, 含 2026-12-26 三轮修复)
-#      + 编译 FluffOS v2019 驱动, systemd 开机自启
+#      + 编译 FluffOS v2026.1202.0 驱动, systemd 开机自启
 #   3. 每日备份玩家存档 (保留28天)
 set -e
 
@@ -53,65 +46,20 @@ fi
 
 echo "==> 3/7 安装编译依赖"
 apt update
-# FluffOS v2019 的 pcre 包需要 PCRE1 (libpcre3-dev);
-# Debian 13 (trixie) 已移除该包, 只有 PCRE2, 驱动用不了。
-# 无 libpcre3-dev 时, 第5步改为从源码编译 PCRE 8.45 静态库自带。
-NEED_PCRE1=0
-PCRE_PKG=""
-# 注意: Debian 13 上 apt-cache show libpcre3-dev 仍有记录(被其他包引用),
-# 但 Candidate 为 (none), 必须查 policy 的候选版本, 不能只看 show 成败
-PCRE_CANDIDATE=$(apt-cache policy libpcre3-dev 2>/dev/null | awk '/Candidate:/{print $2}')
-if [ -n "$PCRE_CANDIDATE" ] && [ "$PCRE_CANDIDATE" != "(none)" ]; then
-  PCRE_PKG=libpcre3-dev
-else
-  NEED_PCRE1=1
-  echo "    本系统无 libpcre3-dev (如 Debian 13), 将从源码编译 PCRE1 静态库"
-fi
-# $PCRE_PKG 可能为空, 此处故意不加引号
 apt install -y build-essential cmake bison libicu-dev libssl-dev \
-  $PCRE_PKG libevent-dev zlib1g-dev git telnet curl ca-certificates
+  libpcre2-dev libevent-dev zlib1g-dev git telnet curl ca-certificates
 
-echo "==> 4/7 拉取源码 (xyj450 mudlib + FluffOS v2019 驱动)"
+echo "==> 4/7 拉取源码 (xyj450 mudlib + FluffOS v2026.1202.0 驱动)"
 cd "$INSTALL_DIR"
 [ -d xyj450 ] || git clone --depth 1 https://github.com/swyswy1980/xyj450.git
-[ -d fluffos ] || git clone --depth 1 --branch v2019.20220507 \
+[ -d fluffos ] || git clone --depth 1 --branch v2026.1202.0.20220507 \
   https://github.com/fluffos/fluffos.git
 
 echo "==> 5/7 编译驱动 (1核约3-5分钟, 请耐心等)"
-CMAKE_EXTRA=()
-if [ "$NEED_PCRE1" = "1" ]; then
-  if [ -f "$INSTALL_DIR/pcre1/lib/libpcre.a" ]; then
-    echo "    已有自带 PCRE1 静态库, 跳过编译"
-  else
-    echo "    编译 PCRE 8.45 静态库 (约1分钟)..."
-    PCRE_TARBALL="$INSTALL_DIR/pcre-8.45.tar.gz"
-    # 官方源 ftp.exim.org, 备用 SourceForge; 两源文件哈希一致, 已钉死校验
-    curl -fsSL --max-time 120 -o "$PCRE_TARBALL" \
-      https://ftp.exim.org/pub/pcre/pcre-8.45.tar.gz || \
-    curl -fsSL --max-time 120 -o "$PCRE_TARBALL" \
-      "https://sourceforge.net/projects/pcre/files/pcre/8.45/pcre-8.45.tar.gz/download"
-    echo "4e6ce03e0336e8b4a3d6c2b70b1c5e18590a5673a98186da90d4f33c23defc09  $PCRE_TARBALL" \
-      | sha256sum -c -
-    tar -xzf "$PCRE_TARBALL" -C "$INSTALL_DIR"
-    cd "$INSTALL_DIR/pcre-8.45"
-    # 静态库: 驱动运行时不依赖系统 libpcre.so.3 (trixie 也没有)
-    # utf8 + unicode-properties: mudlib 的 chinese.c 用 \p{Han} 匹配中文
-    ./configure --prefix="$INSTALL_DIR/pcre1" \
-      --disable-shared --enable-static \
-      --enable-utf8 --enable-unicode-properties \
-      --disable-cpp >/dev/null
-    make -j"$(nproc)" >/dev/null
-    make install >/dev/null
-    cd "$INSTALL_DIR"
-    rm -rf "$INSTALL_DIR/pcre-8.45" "$PCRE_TARBALL"
-    echo "    PCRE1 静态库完成: $INSTALL_DIR/pcre1/lib/libpcre.a"
-  fi
-  CMAKE_EXTRA=(-DCMAKE_PREFIX_PATH="$INSTALL_DIR/pcre1")
-fi
 cd "$INSTALL_DIR/fluffos"
 mkdir -p build && cd build
 cmake -DCMAKE_BUILD_TYPE=Release -DUSE_JEMALLOC=OFF -DPACKAGE_DB=OFF \
-  "${CMAKE_EXTRA[@]}" ..
+  -DPACKAGE_FFI=OFF -DPACKAGE_JSBRIDGE=OFF ..
 make -j1
 
 if [ "$SWAP_ADDED" = "1" ]; then
