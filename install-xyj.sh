@@ -25,7 +25,7 @@
 #   1. 建专用运行账号 xyj (无登录权限), 游戏文件限于 /opt/xyj
 #   2. 拉取 swyswy1980/xyj450 (master 修改版, 含 2026-12-26 三轮修复)
 #      + 编译 FluffOS v2019 驱动, systemd 开机自启
-#   3. 每日备份玩家存档 (保留14天)
+#   3. 每日备份玩家存档 (保留28天)
 set -e
 
 [ "$(id -u)" = "0" ] || { echo "请用 root 执行: bash install-xyj.sh"; exit 1; }
@@ -146,12 +146,12 @@ if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
   echo "    ufw 已放行 6666/8888"
 fi
 
-echo "==> 7/7 每日备份玩家存档 (保留14天)"
+echo "==> 7/7 每日备份玩家存档 (保留28天)"
 cat > /etc/cron.daily/xyj-backup <<EOF
 #!/bin/bash
 mkdir -p $INSTALL_DIR/backup
 tar czf $INSTALL_DIR/backup/data-\$(date +%F).tar.gz -C $INSTALL_DIR/xyj450/world data
-find $INSTALL_DIR/backup -name 'data-*.tar.gz' -mtime +14 -delete
+find $INSTALL_DIR/backup -name 'data-*.tar.gz' -mtime +28 -delete
 EOF
 chmod +x /etc/cron.daily/xyj-backup
 
