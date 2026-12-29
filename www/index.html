@@ -630,6 +630,9 @@
                     if (e.key === 'Enter') {
                         e.preventDefault();
                         this.handleSendCommand();
+                    } else if (e.key === 'Tab') {
+                        e.preventDefault();
+                        this.completeCommand();
                     } else if (e.key === 'ArrowUp') {
                         e.preventDefault();
                         this.navigateHistory(-1);
@@ -642,6 +645,28 @@
                     }
                 });
                 this.sendBtn.addEventListener('click', () => this.handleSendCommand());
+            }
+
+            completeCommand() {
+                const cmds = ['look','go','north','south','east','west','up','down','enter','out','kill','fight','cast','exert','perform','hp','score','skills','inventory','get','drop','give','wear','wield','remove','eat','drink','sleep','wake','say','tell','chat','rumor','who','help','save','quit','fly','ask','buy','sell','list','practice','learn','study','meditate','chanting','xiudao','quest','task','map','where','follow','team','family','bang','version','update','goto','clone','dest','call','snoop','summon','home','ls','cd','cat','more','tail','edit','rehash','whoami','cost','info','ulist','ilist'];
+                const v = this.commandInput.value;
+                const parts = v.split(/\s+/);
+                const last = parts[parts.length - 1];
+                if (!last) return;
+                const pool = [...new Set([...cmds, ...this.history.flatMap(h => h.split(/\s+/))])];
+                const hits = pool.filter(c => c.startsWith(last) && c !== last);
+                if (hits.length === 1) {
+                    parts[parts.length - 1] = hits[0];
+                    this.commandInput.value = parts.join(' ') + ' ';
+                } else if (hits.length > 1) {
+                    let pre = hits[0];
+                    for (const h of hits) { while (!h.startsWith(pre)) pre = pre.slice(0, -1); }
+                    if (pre.length > last.length) {
+                        parts[parts.length - 1] = pre;
+                        this.commandInput.value = parts.join(' ');
+                    }
+                    this.notice(hits.join('  '));
+                }
             }
 
             handleSendCommand() {
