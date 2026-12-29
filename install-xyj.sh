@@ -1,5 +1,7 @@
 #!/bin/bash
-# 西游记MUD 一键安装 (合并版: 受限账号 + 部署)
+# 西游记MUD 一键安装
+# 作者: wen 与 Muse
+# 日期: 2026-12-29
 #
 # 适用环境:
 #   - Debian 12 / 13 (trixie 已实测: 1核 / 966MB内存 / 25G磁盘 VPS)
@@ -20,8 +22,7 @@
 #
 # 用法: 在 VPS 上以 root 执行  bash install-xyj.sh
 # 做什么:
-#   1. 建专用账号 muse, 只允许 Muse 的公钥登录, 权限限于 /opt/xyj
-#      + 管理 xyj 服务, 碰不到 OpenVPN 等其他文件; 删账号即可撤销
+#   1. 建专用运行账号 xyj (无登录权限), 游戏文件限于 /opt/xyj
 #   2. 拉取 swyswy1980/xyj450 (master 修改版, 含 2026-12-26 三轮修复)
 #      + 编译 FluffOS v2019 驱动, systemd 开机自启
 #   3. 每日备份玩家存档 (保留14天)
@@ -29,25 +30,13 @@ set -e
 
 [ "$(id -u)" = "0" ] || { echo "请用 root 执行: bash install-xyj.sh"; exit 1; }
 
-PUBKEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE+v3BAnfswpBWybu8Fzg5ft2c3De6Sc5QccrgweVzk9 hatch"
 INSTALL_DIR=/opt/xyj
-MUD_USER=muse
+MUD_USER=xyj
 
-echo "==> 1/7 建受限账号 muse (只能公钥登录, 无密码)"
-id "$MUD_USER" >/dev/null 2>&1 || useradd -m -s /bin/bash "$MUD_USER"
-passwd -l "$MUD_USER" >/dev/null
-install -d -m 700 -o "$MUD_USER" -g "$MUD_USER" /home/$MUD_USER/.ssh
-echo "no-port-forwarding,no-agent-forwarding,no-X11-forwarding $PUBKEY" \
-  > /home/$MUD_USER/.ssh/authorized_keys
-chmod 600 /home/$MUD_USER/.ssh/authorized_keys
-chown "$MUD_USER:$MUD_USER" /home/$MUD_USER/.ssh/authorized_keys
+echo "==> 1/7 建专用运行账号 xyj (无登录)"
+id "$MUD_USER" >/dev/null 2>&1 || useradd -r -s /usr/sbin/nologin "$MUD_USER"
 mkdir -p "$INSTALL_DIR"
 chown "$MUD_USER:$MUD_USER" "$INSTALL_DIR"
-cat > /etc/sudoers.d/muse <<'EOF'
-muse ALL=(root) NOPASSWD: /usr/bin/systemctl start xyj, /usr/bin/systemctl stop xyj, /usr/bin/systemctl restart xyj, /usr/bin/systemctl status xyj, /usr/bin/journalctl -u xyj *
-EOF
-chmod 440 /etc/sudoers.d/muse
-visudo -c -f /etc/sudoers.d/muse
 
 echo "==> 2/7 小内存保护: 内存不足1G且无swap时, 临时加2G swap供编译"
 SWAP_ADDED=0
@@ -176,4 +165,3 @@ echo "本机公网IP: $PUBIP"
 echo "浏览器打开 http://$PUBIP:8888 进游戏, 或 telnet $PUBIP 6666"
 echo "若外网连不上, 去 VPS 控制台安全组放行 6666 和 8888 端口"
 echo "把上面的 IP 发给 Muse, Muse 即可登录验证并设巫师账号"
-echo "撤销 Muse 访问: userdel -r muse && rm /etc/sudoers.d/muse"
