@@ -194,6 +194,7 @@ varargs string remote_finger_user(string name, int chinese_flag)
 object acquire_login_ob(string id)
 {
    object ob;
+   if( !stringp(id) || !(strlen(id)>=3 && strlen(id)<=20 && regexp(id, "^[a-z][a-z0-9_]*$")) ) return 0;
 
    if( ob = find_player(id) ) {
      // Check if the player is linkdead

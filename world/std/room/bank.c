@@ -29,6 +29,10 @@ int do_convert(string arg)
    if( this_player()->is_busy() )
        return notify_fail("你现在正忙着呢...。\n");
 
+   if( member_array(from, ({"coin","silver","gold","thousand-cash"})) == -1
+    || member_array(to, ({"coin","silver","gold","thousand-cash"})) == -1 )
+     return notify_fail("你想兑换哪一种钱？
+");
    from_ob = present(from + "_money", this_player());
    to_ob = present(to + "_money", this_player());
    if( !to_ob && file_size("/obj/money/" + to + ".c") < 0 )

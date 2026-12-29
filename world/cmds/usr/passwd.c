@@ -37,7 +37,7 @@ private void get_old_pass(string pass, object ob)
 private void get_new_pass(string pass, object ob)
 {
    write("\n请再输入一次新的密码：");
-   input_to("confirm_new_pass", 1, ob, crypt(pass,0));
+   input_to("confirm_new_pass", 1, ob, crypt(pass, "/adm/daemons/logind"->make_salt()));
 }
 
 private void confirm_new_pass(string pass, object ob, string new_pass)

@@ -6,7 +6,7 @@
 #define ADM_PATH ({"/cmds/adm/", "/cmds/arch/", "/cmds/wiz/", "/cmds/imm/", "/cmds/eld/", "/cmds/usr/","/cmds/std/"})
 #define ARC_PATH ({"/cmds/arch/", "/cmds/wiz/", "/cmds/imm/", "/cmds/eld/", "/cmds/usr/","/cmds/std/"})
 #define WIZ_PATH ({"/cmds/imm/", "/cmds/eld/", "/cmds/usr/", "/cmds/std/", "/cmds/wiz/"})
-#define APR_PATH ({"/cmds/imm/", "/cmds/eld/", "/cmds/usr/", "/cmds/std/", "/cmds/wiz/"})
+#define APR_PATH ({"/cmds/imm/", "/cmds/eld/", "/cmds/usr/", "/cmds/std/"})
 #define IMM_PATH ({"/cmds/imm/", "/cmds/eld/", "/cmds/usr/", "/cmds/std/"})
 #define ELD_PATH ({"/cmds/eld/", "/cmds/usr/", "/cmds/std/"})
 #define PLR_PATH ({"/cmds/std/", "/cmds/usr/"})

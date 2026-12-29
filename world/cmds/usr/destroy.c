@@ -16,6 +16,9 @@ int main(object me, string arg)
         return notify_fail("你身上没有这样东西。\n");
 	if(me->query("id") != ob->query("owner"))
 	return notify_fail("这样东西不是你的，你不可以摧毁它。\n");
+	if( strsrch(base_name(ob), "/data/") != 0 )
+		return notify_fail("这样东西不可以摧毁。
+");
 	seteuid(ROOT_UID);
 	rm(base_name(ob) + ".c");
 	ob->move(environment(me));

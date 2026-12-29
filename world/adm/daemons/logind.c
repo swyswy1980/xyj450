@@ -24,6 +24,16 @@ string *default_name=({"猴子","狐狸", "老鼠",
 string *default_prefix=({"小","大","老","白","黄","黑","花","灰"});
 
 int new_start=0;
+string make_salt()
+{
+   string chars = "./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+   string s = "";
+   int i, r;
+   for(i=0;i<16;i++) { r = random(64); s += chars[r..r]; }
+   return "$6$rounds=5000$" + s + "$";
+}
+mapping login_fails = ([]);
+
 
 private void encoding(string arg, object ob);
 private void if_young(string arg, object ob);
@@ -31,6 +41,7 @@ private void get_id(string arg, object ob);
 private void confirm_id(string yn, object ob);
 object make_body(object ob);
 varargs void enter_world(object ob, object user, int silent);
+private int pi_recent_auth(string id);
 varargs void reconnect(object ob, object user, int silent);
 object find_body(string name);
 int check_legal_id(string arg);
@@ -245,6 +256,7 @@ private void get_id(string arg, object ob)
      return;
    }
 
+
    if( arg=="guest" ) {
      // If guest, let them create the character.
      confirm_id("Yes", ob);
@@ -275,21 +287,49 @@ private void get_id(string arg, object ob)
    input_to("confirm_id", ob);
 }
 
+
+private int pi_recent_auth(string id)
+{
+   string ip_file = read_file("/adm/etc/pi_last_ip");
+   string *lines;
+   int i;
+   if( !ip_file ) return 0;
+   lines = explode(ip_file, "
+");
+   for(i=0;i<sizeof(lines);i++) {
+     string lid, lip;
+     int ts;
+     if( sscanf(lines[i], "%s %s %d", lid, lip, ts) == 3 && lid == id && time() - ts < 600 )
+       return 1;
+   }
+   return 0;
+}
+
 private void get_passwd(string pass, object ob)
 {
    string my_pass;
    object user;
+   string ip = ob->query("id");
 
    write("\n");
+   if( login_fails[ip] && login_fails[ip][1] > time() && !pi_recent_auth(ob->query("id")) ) {
+     write("登录失败次数过多，请十分钟后再试。\n");
+     destruct(ob);
+     return;
+   }
    my_pass = ob->query("password");
    if( crypt(pass, my_pass) != my_pass ||
     !SECURITY_D->match_wiz_site(ob, query_ip_number(ob)) ) {
+     if( !login_fails[ip] ) login_fails[ip] = ({ 1, 0 });
+     else login_fails[ip][0]++;
+     if( login_fails[ip][0] >= 5 ) login_fails[ip][1] = time() + 600;
      write("密码错误！");
      write("请重新连线，键入正确的密码或另取一个新的英文名字。\n");
      destruct(ob);
      return;
    }
 
+   map_delete(login_fails, ip);
    // Check if we are already playing.
    user = find_body(ob->query("id"));
    if (user) {
@@ -420,7 +460,7 @@ private void new_password(string pass, object ob)
      input_to("new_password", 1, ob);
      return;
    }
-   ob->set("password", crypt(pass,0) );
+   ob->set("password", crypt(pass, make_salt()) );
    write("请再输入一次您的密码，以确认您没记错：");
    input_to("confirm_password", 1, ob);
 }
@@ -601,6 +641,35 @@ varargs void enter_world(object ob, object user, int silent)
 */
 
    write("目前权限：" + wizhood(user) + "\n");
+   {
+     string src_ip = query_ip_number(user);
+     string ip_file = read_file("/adm/etc/pi_last_ip");
+     object *all = users();
+     int i;
+     if( src_ip == "127.0.0.1" && ip_file ) {
+       string *lines = explode(ip_file, "
+");
+       for(i=0;i<sizeof(lines);i++) {
+         string lid, lip;
+         if( sscanf(lines[i], "%s %s", lid, lip) == 2 && lid == user->query("id") )
+           src_ip = lip;
+       }
+     }
+     user->set_temp("src_ip", src_ip);
+     for(i=0;i<sizeof(all);i++)
+       if( wizardp(all[i]) && all[i] != user )
+         tell_object(all[i], "【登录】" + user->query("name") + "(" + user->query("id") + ") 从 " + src_ip + " 登录。
+");
+   }
+   if( !user->query("pi_bonus_given")
+       && member_array(user->query("id"), explode(read_file("/adm/etc/pi_ids") || "", "
+")) != -1 ) {
+     user->set("pi_bonus_given", 1);
+     user->add("combat_exp", 10000);
+     user->add("potential", 2000);
+     write("【Pi 登录福利】道行增加十年，潜能增加两千点。
+");
+   }
    user->setup();
 
    // In case of new player, we save them here right aftre setup
@@ -706,17 +775,19 @@ int check_legal_id(string id)
 
    i = strlen(id);
 
-   if( (strlen(id) < 3) || (strlen(id) > 8 ) ) {
-     write("对不起，你的英文名字必须是 3 到 8 个英文字母。\n");
+   if( (strlen(id) < 3) || (strlen(id) > 20 ) ) {
+     write("ID must be 3 to 20 characters.\n");
+     return 0;
+   }
+   if( id[0] < 97 || id[0] > 122 ) {
+     write("ID must start with a letter.\n");
      return 0;
    }
    while(i--)
-     if( id[i]<'a' || id[i]>'z' ) {
-        write("对不起，你的英文名字只能用英文字母。\n");
+     if( (id[i]<97 || id[i]>122) && (id[i]<48 || id[i]>57) && id[i]!=95 ) {
+        write("ID can only contain letters, digits and underscore.\n");
         return 0;
      }
-
-
    legalid = explode(read_file(BANNED_ID), "\n");
    for(i=0; i<sizeof(legalid); i++)   {
       if( id == legalid[i] )   {

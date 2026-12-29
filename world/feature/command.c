@@ -84,9 +84,9 @@ nomask int command_hook(string arg)
 // private nomask void set_path(string *p)
 nomask void set_path(string *p)
 {
-//   if( origin() != ORIGIN_LOCAL
-//   &&   geteuid(previous_object()) != ROOT_UID )
-//     return;
+   if( origin() != ORIGIN_LOCAL
+   &&   geteuid(previous_object()) != ROOT_UID )
+     return;
    path = p;
 }
 

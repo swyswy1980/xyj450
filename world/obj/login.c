@@ -52,7 +52,7 @@ string query_save_file()
    string id;
 
    id = query("id", 1);
-   if( !stringp(id) ) return 0;
+   if( !stringp(id) || !(strlen(id)>=3 && strlen(id)<=20 && regexp(id, "^[a-z][a-z0-9_]*$")) ) return 0;
    return sprintf(DATA_DIR "login/%c/%s", id[0], id);
 }
 

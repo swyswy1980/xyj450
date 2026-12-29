@@ -93,6 +93,7 @@ void create()
 
 void add_wiz (string wiz_name, string wiz_level, string wiz_site)
 {
+    if( geteuid(previous_object()) != ROOT_UID ) return;
     wiz_status[wiz_name] = wiz_level;
     wiz_sites[wiz_name] = wiz_site;
 }

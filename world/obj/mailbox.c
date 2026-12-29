@@ -133,6 +133,9 @@ int do_mail(string arg)
 
    if( !arg || arg=="" )
      return notify_fail("你要寄信给谁？\n");
+   if( !(strlen(arg)>=3 && strlen(arg)<=20 && regexp(arg, "^[a-z][a-z0-9_]*$")) )
+     return notify_fail("没有这个收信人。
+");
 
    mail = ([
      "from":   this_player()->name(1) + "(" + this_player()->query("id") + ")",
@@ -241,6 +244,9 @@ int do_forward(string arg)
 
    if( !arg || sscanf(arg, "%d %s", num, dest)!=2 )
      return notify_fail("你要将哪一封信转寄给别人？\n");
+   if( !(strlen(dest)>=3 && strlen(dest)<=20 && regexp(dest, "^[a-z][a-z0-9_]*$")) )
+     return notify_fail("没有这个收信人。
+");
 
    if( !pointerp(mails) || num > sizeof(mails) )
      return notify_fail("没有这个编号的信件。\n");

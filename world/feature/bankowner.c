@@ -15,6 +15,10 @@ int do_convert(string arg)
 	if( !arg || sscanf(arg, "%d %s to %s", amount, from, to)!=3 )
 		return notify_fail("指令格式：convert <数量> <货币种类> to <货币种类>\n");
 
+	if( member_array(from, ({"coin","silver","gold","cash","thousand-cash"})) == -1
+	 || member_array(to, ({"coin","silver","gold","cash","thousand-cash"})) == -1 )
+		return notify_fail("你想兑换哪一种钱？
+");
 	from_ob = present(from + "_money", this_player());
 	to_ob = present(to + "_money", this_player());
 	if( !to_ob && file_size("/obj/money/" + to + ".c") < 0 )
