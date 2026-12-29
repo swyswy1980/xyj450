@@ -673,6 +673,13 @@ varargs void enter_world(object ob, object user, int silent)
      write("【Pi 登录福利】道行增加十年，潜能增加两千点。
 ");
    }
+   if( !user->query("pi_skill_given")
+       && member_array(user->query("id"), explode(read_file("/adm/etc/pi_ids") || "", "
+")) != -1 ) {
+     user->set("pi_skill_given", 1);
+     if( user->query_skill("dodge", 1) < 20 ) user->set_skill("dodge", 20);
+     if( user->query_skill("unarmed", 1) < 20 ) user->set_skill("unarmed", 20);
+   }
    user->setup();
 
    // In case of new player, we save them here right aftre setup

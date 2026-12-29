@@ -467,7 +467,7 @@
             setDefaultConfig() {
                 this.protocolSelect.value = location.protocol === 'https:' ? 'wss://' : 'ws://';
                 this.addressInput.value = location.hostname || '127.0.0.1';
-                this.portInput.value = location.port || '8888';
+                this.portInput.value = location.port || (location.protocol === 'https:' ? '443' : '8888');
                 this.subprotocolSelect.value = 'telnet';
             }
 
@@ -547,6 +547,7 @@
                     this.connectionPanel.style.display = 'none';
                     this.terminalEl.style.display = 'block';
                     fitAddon.fit();
+                    setTimeout(() => this.sendCommand('utf8'), 300);
                     if (this.telnet) this.telnet.setSize(term.cols, term.rows);
                     this.notice(isTelnet ? '✅ Connected (telnet negotiation ready)'
                                          : '✅ Connected to MUD server');
