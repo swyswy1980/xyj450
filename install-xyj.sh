@@ -164,4 +164,4 @@ echo
 echo "本机公网IP: $PUBIP"
 echo "浏览器打开 http://$PUBIP:8888 进游戏, 或 telnet $PUBIP 6666"
 echo "若外网连不上, 去 VPS 控制台安全组放行 6666 和 8888 端口"
-echo "把上面的 IP 发给 Muse, Muse 即可登录验证并设巫师账号"
+echo "巫师账号: 改 world/adm/etc/wizlist 后重启服务"
