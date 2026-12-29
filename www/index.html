@@ -686,7 +686,12 @@
                 } else {
                     this.sendCommand('\n');
                 }
-                this.commandInput.value = '';
+                if (command.trim() && this.commandInput.type !== 'password') {
+                    this.commandInput.value = command;
+                    this.commandInput.select();
+                } else {
+                    this.commandInput.value = '';
+                }
                 this.historyIndex = -1;
                 this.currentInput = '';
             }

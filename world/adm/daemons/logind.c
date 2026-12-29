@@ -87,7 +87,7 @@ void logon(object ob)
 {
 
     cat(BANNER);
-    write("            Welcome to Xi You Ji! Select GB or BIG5 (gb/big5):");
+    write("            Welcome to Xi You Ji! Select GB, BIG5 or UTF8 (gb/big5/utf8, web=utf8, zMUD=gb):");
     input_to( (: encoding :), ob );
 }
 
@@ -99,7 +99,9 @@ private void encoding(string arg, object ob)
    int ii;
    int encode;
 
-   if(arg[0..0]=="b" || arg[0..0]=="B")
+   if(arg[0..0]=="u" || arg[0..0]=="U")
+      encode = 2;
+   else if(arg[0..0]=="b" || arg[0..0]=="B")
       encode = 1;
    else {
       encode = 0;
@@ -111,6 +113,7 @@ private void encoding(string arg, object ob)
        write("\nUse BIG5 encoded Chinese.\n");
 
    ob->set_encoding(encode);
+   efun::set_encoding(encode==2 ? "UTF-8" : encode==1 ? "BIG5" : "GBK");
 
    ip_name = query_ip_name(ob);
    ip_number = query_ip_number(ob);
