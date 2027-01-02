@@ -52,7 +52,7 @@ apt install -y build-essential cmake bison libicu-dev libssl-dev \
 echo "==> 4/7 拉取源码 (xyj450 mudlib + FluffOS v2026.1202.0 驱动)"
 cd "$INSTALL_DIR"
 [ -d xyj450 ] || git clone --depth 1 https://github.com/swyswy1980/xyj450.git
-[ -d fluffos ] || git clone --depth 1 --branch v2026.1202.0.20220507 \
+[ -d fluffos ] || git clone --depth 1 --branch v2026.1202.0 \
   https://github.com/fluffos/fluffos.git
 
 echo "==> 5/7 编译驱动 (1核约3-5分钟, 请耐心等)"
