@@ -37,6 +37,8 @@ void create()
 void init()
 {
   object me = this_object();
+  if (me->query_temp("zhangmen/initing")) return;
+  me->set_temp("zhangmen/initing", 1);
 
   add_action("do_bandage","bandage");
 
@@ -45,7 +47,7 @@ void init()
   me->restore();
   me->fully_recover(me);
   me->setup();
-
+  me->delete_temp("zhangmen/initing");
 }
 
 void reset_me (object me)
@@ -710,8 +712,15 @@ int create_identity (mixed master, mixed where)
     where_ob = where;
   else
   {
-    call_other(where,"???");
     where_ob = find_object(where);
+    if (!where_ob && environment(this_object()) &&
+        base_name(environment(this_object())) == where)
+      where_ob = environment(this_object());
+    if (!where_ob)
+    {
+      call_other(where,"???");
+      where_ob = find_object(where);
+    }
   }
   init_identity (this_object(), master_ob, where_ob);
   this_object()->set("age",30);

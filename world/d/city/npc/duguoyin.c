@@ -4,7 +4,7 @@
 // 杜过瘾，duguoyin.c 
 // 5-3-97, pickle
 
-inherit NPC;
+inherit F_VENDOR_SALE;
 
 void create()
 {

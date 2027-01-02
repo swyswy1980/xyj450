@@ -38,6 +38,8 @@ void create()
 void init()
 {
    object me = this_object();
+   if (me->query_temp("zhangmen/initing")) return;
+   me->set_temp("zhangmen/initing", 1);
 
    me->create_identity("/d/nanhai/npc/guanyin", "/d/nanhai/guangchang");
    
@@ -58,6 +60,7 @@ void init()
    ]) );
 
    me->setup();
+   me->delete_temp("zhangmen/initing");
 }
 
 void reset_me (object me)
@@ -722,8 +725,15 @@ void create_identity (mixed master, mixed where)
      where_ob = where;
    else
    {
-     call_other(where,"???");
      where_ob = find_object(where);
+     if (!where_ob && environment(this_object()) &&
+         base_name(environment(this_object())) == where)
+       where_ob = environment(this_object());
+     if (!where_ob)
+     {
+       call_other(where,"???");
+       where_ob = find_object(where);
+     }
    }
    init_identity (this_object(), master_ob, where_ob);
 }
