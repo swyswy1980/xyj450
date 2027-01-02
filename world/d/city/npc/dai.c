@@ -32,7 +32,7 @@ void create()
         ]) );
 
    setup();
-        carry_object(__DIR__"obj/choupao")->wear();
+        carry_object("/d/city/obj/choupao")->wear();
 }
 string send_mail()
 {

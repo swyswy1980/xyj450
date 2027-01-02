@@ -22,7 +22,7 @@ void create()
         set("max_force", 500);
 
         setup();
-        carry_object(__DIR__"obj/choupao")->wear();
+        carry_object("/d/city/obj/choupao")->wear();
 }
 
 void init()

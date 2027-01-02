@@ -34,7 +34,7 @@ void create()
    set("enforce", 10);
 
    setup();
-   carry_object(__DIR__"obj/longpao")->wear();
+   carry_object("/d/obj/cloth/longpao")->wear();
         add_money("gold", 1);
 
 }

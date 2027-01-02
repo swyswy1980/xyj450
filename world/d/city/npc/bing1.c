@@ -21,8 +21,8 @@ void create()
         set_skill("force", 20);
 
         setup();
-        carry_object(__DIR__"obj/blade")->wield();
-        carry_object(__DIR__"obj/bingfu")->wear();
+        carry_object("/d/city/obj/blade")->wield();
+        carry_object("/d/city/obj/bingfu")->wear();
 }
 
 void init()

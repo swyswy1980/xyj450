@@ -24,7 +24,7 @@ void create()
         set_skill("parry", 60);
    set_skill("literate", 150);
    setup();
-        carry_object(__DIR__"obj/choupao")->wear();
+        carry_object("/d/city/obj/choupao")->wear();
 }
 
 

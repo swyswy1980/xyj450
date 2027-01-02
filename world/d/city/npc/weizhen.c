@@ -30,7 +30,7 @@ void create()
    set("enforce", 10);
 
    setup();
-   carry_object(__DIR__"obj/choupao")->wear();
+   carry_object("/d/city/obj/choupao")->wear();
         add_money("gold", 1);
 
 }

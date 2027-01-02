@@ -43,8 +43,8 @@ void create()
 
         setup();
 
-   carry_object(__DIR__"obj/sengpao")->wear();
-   carry_object(__DIR__"obj/sengxie")->wear();
+   carry_object("/d/city/obj/sengpao")->wear();
+   carry_object("/d/city/obj/sengxie")->wear();
 
 }
 

@@ -20,7 +20,7 @@ void create()
         set_skill("dodge", 30);
         set_skill("parry", 30);
         setup();
-        carry_object(__DIR__"obj/cloth")->wear();
+        carry_object("/d/city/obj/cloth")->wear();
 }
 int accept_fight(object me)
 {

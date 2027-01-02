@@ -16,6 +16,6 @@ void create()
    set("chat_chance",30);
    setup();
    
-   carry_object(__DIR__"obj/cloth")->wear();
+   carry_object("/d/city/obj/cloth")->wear();
    add_money("coin", 60);
 }
